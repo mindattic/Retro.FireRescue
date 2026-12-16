@@ -1,0 +1,48 @@
+# Fire Rescue
+
+A retro catch-and-bounce arcade game made in Unity 7. People leap from the windows of a burning
+building. Your two firefighters hold a rescue net, and you move it between three spots on the
+street. Each jumper bounces from the first spot to the second, then to the third, and then into
+the ambulance.
+
+All art and sound are made in code at start-up, with no imported assets: a 320x180 pixel
+framebuffer, a 5x7 bitmap font, and square-wave beeps.
+
+## Play
+
+| Key | Action |
+| --- | --- |
+| Left / Right, A / D (or click/tap the left or right half) | Move the net |
+| 1 or Enter | Game A: one window, a gentler start |
+| 2 | Game B: two windows, faster |
+| P / Esc | Pause (Q from the pause screen returns to the title) |
+| M | Sound on/off |
+
+- Every bounce is a point. A jumper who lands where the net isn't is a miss, and three misses end
+  the game.
+- At 200 and 500 points (then every 500 after), all your misses are cleared.
+- The game gets faster and sends more jumpers as the score climbs. New jumpers are only let out
+  when every landing can still be reached in time, so a gap of N zones always has at least N
+  ticks to cross it.
+- The best score for each mode is saved.
+
+## Build
+
+```powershell
+./build.ps1            # Unity 7000.0.0b1 batch build -> Build/Windows/FireRescue.exe
+```
+
+`Build/Windows/FireRescue.exe -shots <dir>` runs a scripted self-play. It saves screenshots of the
+title, play, the 200-point milestone, a miss and game over, then quits.
+
+## Layout
+
+- `Assets/Scripts/GameSim.cs` holds the rules: the track, ticks, fair spawning, catches, misses
+  and milestones.
+- `Assets/Scripts/FireRescueGame.cs` holds the states, input, drawing, the attract demo and the
+  self-test.
+- `Assets/Scripts/Art.cs` draws the sprites, backdrop, flames, ambulance and crew in code.
+- `Assets/Scripts/PixelCanvas.cs` is the framebuffer, sprite blitter and bitmap font.
+- `Assets/Scripts/Buzzer.cs` is the one-voice square-wave sound.
+- `Assets/Editor/BuildScript.cs` is the batch build entry point. It also creates the scene if it
+  is missing.
