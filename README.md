@@ -29,8 +29,12 @@ framebuffer, a 5x7 bitmap font, and square-wave beeps.
 ## Build
 
 ```powershell
-./build.ps1            # Unity 7000.0.0b1 batch build -> Build/Windows/FireRescue.exe
+.\run.ps1             # the MindAttic menu: 1 Release (build and deploy to R:\Apps\Retro.FireRescue), 2 Run, 3 Quit
+.\run.ps1 -Redeploy -RunRelease   # build, deploy and play
+./build.ps1            # a quick local build -> Build/Windows/FireRescue.exe
 ```
+
+`run.bat` opens the same menu on a double-click.
 
 `Build/Windows/FireRescue.exe -shots <dir>` runs a scripted self-play. It saves screenshots of the
 title, play, the 200-point milestone, a miss and game over, then quits.
