@@ -49,7 +49,7 @@
 
   <div class="stage">
     <canvas id="unity-canvas" width="960" height="540" tabindex="-1"></canvas>
-    <button id="start" style="background-image:url(shots/02-play.png)">
+    <button id="start" style="background-image:url(shots/15-modern-busy.png)">
       <span>&#9654; PLAY</span>
       <small>Runs in your browser &middot; about an 18&nbsp;MB download</small>
     </button>
@@ -69,6 +69,12 @@
         <li>At 200 and 500 points, then every 500 after, all your misses are cleared.</li>
         <li>It gets faster, and busier, as your score climbs, but every landing stays reachable.</li>
       </ul>
+      <p><b>Three ways to play.</b> <b>Classic</b> (A and B) is the original three-spot game.
+         <b>Arcade</b> is the same street with real gravity: people appear at any window, leap, flip and sink
+         into a springy trampoline that you walk back and forth. The cast is men, women, larger men and women,
+         babies, dogs, cats, and now and then a parrot who just flies off.
+         <b>Modern</b> plays Arcade's rules with 3D city people who turn into ragdolls as they jump, and two
+         firefighters who walk the trampoline back and forth.</p>
     </div>
     <div>
       <h2>Controls</h2>
@@ -76,6 +82,8 @@
         <tr><td>&larr; &rarr; / A D</td><td>Move the net (or click the left or right half)</td></tr>
         <tr><td>1 / Enter</td><td>Game A: one window, a gentler start</td></tr>
         <tr><td>2</td><td>Game B: two windows, faster</td></tr>
+        <tr><td>3</td><td>Arcade: gravity and a trampoline (hold a key or the mouse to walk the net)</td></tr>
+        <tr><td>4</td><td>Modern: 3D city people as ragdolls</td></tr>
         <tr><td>P / Esc</td><td>Pause (Q from the pause screen returns to the title)</td></tr>
         <tr><td>M</td><td>Sound on or off</td></tr>
       </table>
@@ -87,16 +95,21 @@
     <div class="shots">
       <figure><img src="shots/01-title.png" alt="The title screen over the attract demo" loading="lazy"><figcaption>Title and attract demo</figcaption></figure>
       <figure><img src="shots/02-play.png" alt="Gameplay: a jumper bouncing off the net" loading="lazy"><figcaption>Bouncing jumpers to the ambulance</figcaption></figure>
-      <figure><img src="shots/03-play-later.png" alt="Gameplay later in a run, with more jumpers" loading="lazy"><figcaption>Busier later in a run</figcaption></figure>
-      <figure><img src="shots/04-milestone.png" alt="The 200-point milestone" loading="lazy"><figcaption>The 200-point milestone</figcaption></figure>
-      <figure><img src="shots/05-miss.png" alt="A missed jumper" loading="lazy"><figcaption>A miss</figcaption></figure>
-      <figure><img src="shots/06-gameover.png" alt="The game over screen" loading="lazy"><figcaption>Game over</figcaption></figure>
+      <figure><img src="shots/04-milestone.png" alt="The 200-point milestone" loading="lazy"><figcaption>Classic: the 200-point milestone</figcaption></figure>
+      <figure><img src="shots/08-arcade-bounce.png" alt="Arcade: a jumper sinking into the trampoline" loading="lazy"><figcaption>Arcade: sinking into the trampoline</figcaption></figure>
+      <figure><img src="shots/10-arcade-busy.png" alt="Arcade: people, pets and a parrot in the air" loading="lazy"><figcaption>Arcade: a busy sky, and a parrot</figcaption></figure>
+      <figure><img src="shots/14-modern-bounce.png" alt="Modern: a 3D jumper lying in the dipped trampoline between two firefighters" loading="lazy"><figcaption>Modern: caught by the crew</figcaption></figure>
+      <figure><img src="shots/15-modern-busy.png" alt="Modern: a ragdoll flailing through the air" loading="lazy"><figcaption>Modern: ragdolls in flight</figcaption></figure>
+      <figure><img src="shots/16-modern-miss.png" alt="Modern: a missed jumper limp on the street" loading="lazy"><figcaption>Modern: a miss</figcaption></figure>
     </div>
   </section>
 
   <footer>
-    Made in Unity 7. Every picture and sound is made in code at start-up: a 320&times;180 framebuffer,
-    a 5&times;7 bitmap font and square-wave beeps. &middot;
+    Made in Unity 7. Every sound, and every picture in Classic and Arcade, is made in code at start-up:
+    a 320&times;180 framebuffer, a 5&times;7 bitmap font and square-wave beeps. Modern's 3D people, dog and
+    cat are by <a href="https://quaternius.com">Quaternius</a> (CC0; the suit by Quaternius, CC-BY 3.0), and the
+    parrot is "Parrot" by Poly by Google, CC-BY 3.0, via <a href="https://poly.pizza">poly.pizza</a>
+    (<a href="https://github.com/mindattic/Retro.FireRescue/blob/main/THIRD_PARTY.md">full credits</a>). &middot;
     <a href="https://github.com/mindattic/Retro.FireRescue">Source on GitHub</a> &middot; MindAttic 2026
   </footer>
 </main>
