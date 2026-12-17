@@ -4,9 +4,9 @@ using UnityEngine;
 
 namespace FireRescue
 {
-    public enum GameMode { A, B }
+    public enum GameMode { A, B, Arcade }
 
-    public enum Sfx { Tick, Move, Bounce, Rescue, Miss, Milestone, Start, GameOver, Pause }
+    public enum Sfx { Tick, Move, Bounce, Rescue, Miss, Milestone, Start, GameOver, Pause, Boing, BoingHeavy, BoingLight, Bark, Meow, Squawk }
 
     /// <summary>
     /// The fixed path every jumper follows, one index per game tick: out of a window, down onto

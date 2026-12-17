@@ -31,6 +31,13 @@ namespace FireRescue
             clips[Sfx.Start] = Bake("start", 0.55f, 5f, (784f, 0.09f), (988f, 0.09f), (1175f, 0.09f), (1568f, 0.20f));
             clips[Sfx.GameOver] = Bake("gameover", 0.7f, 2f, (392f, 0.18f), (330f, 0.18f), (262f, 0.18f), (196f, 0.45f));
             clips[Sfx.Pause] = Bake("pause", 0.4f, 12f, (880f, 0.05f), (0f, 0.03f), (660f, 0.06f));
+            // Arcade mode: pitch slides (a frequency of 0 is a rest).
+            clips[Sfx.Boing] = Sweep("boing", 0.5f, 5f, (240f, 620f, 0.09f), (620f, 520f, 0.06f));
+            clips[Sfx.BoingHeavy] = Sweep("boingheavy", 0.6f, 4f, (120f, 320f, 0.13f), (320f, 260f, 0.07f));
+            clips[Sfx.BoingLight] = Sweep("boinglight", 0.45f, 6f, (520f, 1250f, 0.07f), (1250f, 1100f, 0.04f));
+            clips[Sfx.Bark] = Sweep("bark", 0.6f, 5f, (430f, 250f, 0.06f), (0f, 0f, 0.04f), (450f, 260f, 0.07f));
+            clips[Sfx.Meow] = Sweep("meow", 0.5f, 2.5f, (560f, 900f, 0.09f), (900f, 540f, 0.17f));
+            clips[Sfx.Squawk] = Sweep("squawk", 0.5f, 3f, (1600f, 1150f, 0.07f), (0f, 0f, 0.02f), (1500f, 1000f, 0.10f));
         }
 
         static int Priority(Sfx s)
@@ -41,6 +48,12 @@ namespace FireRescue
                 case Sfx.Move: return 1;
                 case Sfx.Bounce: return 2;
                 case Sfx.Pause: return 2;
+                case Sfx.Boing:
+                case Sfx.BoingHeavy:
+                case Sfx.BoingLight:
+                case Sfx.Bark:
+                case Sfx.Meow: return 2;
+                case Sfx.Squawk: return 3;
                 case Sfx.Rescue: return 3;
                 case Sfx.Miss: return 4;
                 case Sfx.Start: return 4;
@@ -57,6 +70,31 @@ namespace FireRescue
             src.Stop();
             src.clip = clips[s];
             src.Play();
+        }
+
+        /// <summary>Square-wave slides from f0 to f1 over each note, with a ring-off decay; f0 of 0 is a rest.</summary>
+        static AudioClip Sweep(string name, float volume, float decay, params (float f0, float f1, float dur)[] notes)
+        {
+            var samples = new List<float>();
+            foreach ((float f0, float f1, float dur) in notes)
+            {
+                int n = Mathf.CeilToInt(Rate * dur);
+                int fade = Mathf.Min(n, Mathf.CeilToInt(Rate * 0.003f));
+                float phase = 0f;
+                for (int i = 0; i < n; i++)
+                {
+                    if (f0 <= 0f) { samples.Add(0f); continue; }
+                    float t = i / (float)Rate;
+                    float env = Mathf.Exp(-decay * t / Mathf.Max(0.05f, dur));
+                    if (i >= n - fade) env *= (n - i) / (float)fade;
+                    phase += Mathf.Lerp(f0, f1, i / (float)n) / Rate;
+                    if (phase >= 1f) phase -= 1f;
+                    samples.Add((phase < 0.5f ? 1f : -1f) * env * volume);
+                }
+            }
+            AudioClip clip = AudioClip.Create(name, samples.Count, 1, Rate, false);
+            clip.SetData(samples.ToArray(), 0);
+            return clip;
         }
 
         /// <summary>Concatenated square-wave notes, each with a ring-off decay; frequency 0 is a rest.</summary>

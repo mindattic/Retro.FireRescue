@@ -102,6 +102,29 @@ namespace FireRescue
         public void SpriteCentered(PixelSprite s, float cx, float cy, bool flipX = false, float alpha = 1f)
             => Sprite(s, Mathf.RoundToInt(cx - s.W / 2f), Mathf.RoundToInt(cy - s.H / 2f), flipX, alpha);
 
+        /// <summary>
+        /// Draws a sprite centred on (cx, cy), turned by angle (radians, clockwise on screen) and then squashed or
+        /// stretched along the screen axes by sx and sy, by mapping each screen pixel back into the sprite.
+        /// </summary>
+        public void SpriteXform(PixelSprite s, float cx, float cy, float angle, float sx = 1f, float sy = 1f, float alpha = 1f)
+        {
+            float ca = Mathf.Cos(angle), sa = Mathf.Sin(angle);
+            float hw = s.W / 2f, hh = s.H / 2f;
+            int r = Mathf.CeilToInt(Mathf.Sqrt(hw * hw + hh * hh) * Mathf.Max(sx, sy)) + 1;
+            int icx = Mathf.RoundToInt(cx), icy = Mathf.RoundToInt(cy);
+            for (int dy = -r; dy <= r; dy++)
+                for (int dx = -r; dx <= r; dx++)
+                {
+                    float ox = (icx + dx + 0.5f - cx) / sx, oy = (icy + dy + 0.5f - cy) / sy;
+                    float u = ox * ca + oy * sa + hw, v = -ox * sa + oy * ca + hh;
+                    int iu = Mathf.FloorToInt(u), iv = Mathf.FloorToInt(v);
+                    if ((uint)iu >= (uint)s.W || (uint)iv >= (uint)s.H) continue;
+                    Color32 c = s.Px[iv * s.W + iu];
+                    if (c.a == 0) continue;
+                    Blend(icx + dx, icy + dy, c, alpha);
+                }
+        }
+
         public int TextWidth(string text, int scale = 1) => text.Length * 6 * scale - scale;
 
         public void Text(string text, int x, int y, Color32 c, int scale = 1, bool shadow = true, float alpha = 1f)

@@ -31,7 +31,12 @@ namespace FireRescue
 
         PixelCanvas cv;
         Buzzer buzzer;
-        GameSim sim;
+        GameSim sim;            // Classic A/B
+        ArcadeSim asim;         // Arcade (pixel physics)
+        GameMode mode;
+        bool arcade;
+        GameMode demoMode = GameMode.Arcade;
+        float demoTime;
         State state = State.Title;
         bool bot = true;
         float botCooldown;
@@ -44,6 +49,14 @@ namespace FireRescue
         int best;
         bool newBest;
         string shotsDir;
+
+        // What the HUD, panels and flashes need, from whichever game is running.
+        int Score => arcade ? asim.Score : sim.Score;
+        int Misses => arcade ? asim.Misses : sim.Misses;
+        int Saved => arcade ? asim.Saved : sim.Saved;
+        bool Over => arcade ? asim.Over : sim.Over;
+        float MissFlash => arcade ? asim.MissFlash : sim.MissFlash;
+        float MilestoneFlash => arcade ? asim.MilestoneFlash : sim.MilestoneFlash;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
         static void Boot()
@@ -74,6 +87,7 @@ namespace FireRescue
 
             cv = new PixelCanvas(Art.W, Art.H);
             Art.Init();
+            ArcadeView.Init();
             buzzer = new Buzzer(gameObject);
             buzzer.Muted = PlayerPrefs.GetInt("muted", 0) == 1;
 
@@ -87,12 +101,22 @@ namespace FireRescue
 
         // ---- state changes -------------------------------------------------------------
 
-        void NewSim(GameMode mode, bool demo)
+        void NewSim(GameMode newMode, bool demo)
         {
-            sim = new GameSim(mode, demo ? 7 : Environment.TickCount);
+            mode = newMode;
+            arcade = newMode == GameMode.Arcade;
             bot = demo;
-            sim.OnSfx = s => { if (!bot || state != State.Title) buzzer.Play(s); if (s == Sfx.Rescue) doorFlash = 1f; };
-            sim.OnFloater = (text, x, y, c) => floaters.Add(new Floater { Text = text, Pos = new Vector2(x, y), Life = 1.2f, Color = c });
+            int seed = demo ? 7 : Environment.TickCount;
+            Action<Sfx> onSfx = s => { if (!bot || state != State.Title) buzzer.Play(s); if (s == Sfx.Rescue) doorFlash = 1f; };
+            Action<string, float, float, Color32> onFloater = (text, x, y, c) => floaters.Add(new Floater { Text = text, Pos = new Vector2(x, y), Life = 1.2f, Color = c });
+            if (arcade)
+            {
+                asim = new ArcadeSim(seed) { OnSfx = onSfx, OnFloater = onFloater };
+            }
+            else
+            {
+                sim = new GameSim(newMode, seed) { OnSfx = onSfx, OnFloater = onFloater };
+            }
             floaters.Clear();
         }
 
@@ -100,7 +124,8 @@ namespace FireRescue
         {
             state = State.Title;
             stateTime = 0f;
-            NewSim(GameMode.B, demo: true);
+            demoTime = 0f;
+            NewSim(demoMode, demo: true);
         }
 
         void StartGame(GameMode mode)
@@ -110,22 +135,23 @@ namespace FireRescue
             stateTime = 0f;
             newBest = false;
             best = PlayerPrefs.GetInt(BestKey(mode), 0);
-            sim.Freeze = 0.9f;
+            if (arcade) asim.Hold = 0.9f;
+            else sim.Freeze = 0.9f;
             buzzer.Play(Sfx.Start);
         }
 
-        static string BestKey(GameMode m) => m == GameMode.A ? "best_a" : "best_b";
+        static string BestKey(GameMode m) => m == GameMode.A ? "best_a" : m == GameMode.B ? "best_b" : "best_arcade";
 
         void EndGame()
         {
             state = State.GameOver;
             stateTime = 0f;
             // The -shots self-play is a bot with a forced score jump: never let it overwrite the player's best.
-            if (shotsDir == null && sim.Score > best)
+            if (shotsDir == null && Score > best)
             {
-                best = sim.Score;
+                best = Score;
                 newBest = true;
-                PlayerPrefs.SetInt(BestKey(sim.Mode), best);
+                PlayerPrefs.SetInt(BestKey(mode), best);
                 PlayerPrefs.Save();
             }
         }
@@ -142,10 +168,22 @@ namespace FireRescue
             if (state == State.Title || state == State.Playing || state == State.GameOver)
             {
                 if (bot) RunBot(dt);
-                sim.Update(dt);
+                if (arcade) asim.Update(dt);
+                else sim.Update(dt);
             }
-            if (state == State.Playing && sim.Over) EndGame();
-            if (state == State.Title && sim.Over && sim.Freeze <= 0f && stateTime > 3f) NewSim(GameMode.B, demo: true);
+            if (state == State.Playing && Over) EndGame();
+            if (state == State.Title)
+            {
+                // The attract demo takes turns: Arcade, then Classic B, and round again.
+                demoTime += dt;
+                bool demoDone = Over && (arcade || sim.Freeze <= 0f) && stateTime > 3f;
+                if (demoDone || demoTime > 24f)
+                {
+                    demoMode = demoMode == GameMode.Arcade ? GameMode.B : GameMode.Arcade;
+                    demoTime = 0f;
+                    NewSim(demoMode, demo: true);
+                }
+            }
 
             doorFlash = Mathf.Max(0f, doorFlash - dt * 3f);
             UpdateParticles(dt);
@@ -162,6 +200,12 @@ namespace FireRescue
 
         void RunBot(float dt)
         {
+            if (arcade)
+            {
+                asim.InputDir = 0;
+                asim.TargetX = asim.BotTargetX() ?? asim.NetX;
+                return;
+            }
             botCooldown -= dt;
             if (botCooldown > 0f) return;
             int target = sim.BotTargetZone();
@@ -178,7 +222,8 @@ namespace FireRescue
             bool pause = Input.GetKeyDown(KeyCode.Escape) || Input.GetKeyDown(KeyCode.P);
             if (Input.GetMouseButtonDown(0))
             {
-                if (state == State.Playing)
+                if (state == State.Playing && arcade) { }
+                else if (state == State.Playing)
                 {
                     if (Input.mousePosition.x < Screen.width * 0.5f) left = true;
                     else right = true;
@@ -196,13 +241,24 @@ namespace FireRescue
             switch (state)
             {
                 case State.Title:
-                    if (Input.GetKeyDown(KeyCode.Alpha2) || Input.GetKeyDown(KeyCode.Keypad2) || Input.GetKeyDown(KeyCode.B)) StartGame(GameMode.B);
+                    if (Input.GetKeyDown(KeyCode.Alpha3) || Input.GetKeyDown(KeyCode.Keypad3)) StartGame(GameMode.Arcade);
+                    else if (Input.GetKeyDown(KeyCode.Alpha2) || Input.GetKeyDown(KeyCode.Keypad2) || Input.GetKeyDown(KeyCode.B)) StartGame(GameMode.B);
                     else if (confirm || Input.GetKeyDown(KeyCode.Alpha1) || Input.GetKeyDown(KeyCode.Keypad1)) StartGame(GameMode.A);
                     else if (Input.GetKeyDown(KeyCode.Escape)) Application.Quit();
                     break;
                 case State.Playing:
                     if (pause) { state = State.Paused; buzzer.Play(Sfx.Pause); break; }
                     if (bot) break;
+                    if (arcade)
+                    {
+                        // Arcade: hold to walk the net; or hold the mouse / a finger and it follows.
+                        int dir = 0;
+                        if (Input.GetKey(KeyCode.LeftArrow) || Input.GetKey(KeyCode.A)) dir--;
+                        if (Input.GetKey(KeyCode.RightArrow) || Input.GetKey(KeyCode.D)) dir++;
+                        asim.InputDir = dir;
+                        asim.TargetX = dir == 0 && Input.GetMouseButton(0) ? CanvasX(Input.mousePosition.x) : (float?)null;
+                        break;
+                    }
                     if (left) sim.Move(-1);
                     if (right) sim.Move(1);
                     break;
@@ -214,6 +270,7 @@ namespace FireRescue
                     if (stateTime < 1.0f) break;
                     if (Input.GetKeyDown(KeyCode.Alpha1) || Input.GetKeyDown(KeyCode.Keypad1)) StartGame(GameMode.A);
                     else if (Input.GetKeyDown(KeyCode.Alpha2) || Input.GetKeyDown(KeyCode.Keypad2)) StartGame(GameMode.B);
+                    else if (Input.GetKeyDown(KeyCode.Alpha3) || Input.GetKeyDown(KeyCode.Keypad3)) StartGame(GameMode.Arcade);
                     else if (confirm || pause) ToTitle();
                     break;
             }
@@ -262,16 +319,23 @@ namespace FireRescue
                 }
 
             Art.Flames(cv, time);
-            Art.WindowFires(cv, time, sim.Mode == GameMode.B);
+            Art.WindowFires(cv, time, !arcade && mode == GameMode.B, classicJumpWindows: !arcade);
             Art.Ambulance(cv, time, doorFlash);
 
-            // People waiting at the windows.
-            DrawWaiting();
+            if (arcade)
+            {
+                ArcadeView.Draw(cv, asim, time);
+            }
+            else
+            {
+                // People waiting at the windows.
+                DrawWaiting();
 
-            float crewX = Track.ZoneX[sim.Zone];
-            Art.Crew(cv, crewX, sim.NetSag);
+                float crewX = Track.ZoneX[sim.Zone];
+                Art.Crew(cv, crewX, sim.NetSag);
 
-            foreach (Jumper j in sim.Jumpers) DrawJumper(j);
+                foreach (Jumper j in sim.Jumpers) DrawJumper(j);
+            }
 
             foreach (Particle p in particles)
                 if (p.Ember)
@@ -283,8 +347,8 @@ namespace FireRescue
             foreach (Floater f in floaters)
                 cv.TextCentered(f.Text, Mathf.RoundToInt(f.Pos.x), Mathf.RoundToInt(f.Pos.y), f.Color, 1, true, Mathf.Clamp01(f.Life * 2f));
 
-            if (sim.MissFlash > 0f) cv.RectBlend(0, 0, Art.W, Art.H, Art.Red, sim.MissFlash * 0.35f);
-            if (sim.MilestoneFlash > 0f && Mathf.Repeat(time * 6f, 1f) < 0.5f) cv.RectBlend(0, 0, Art.W, Art.H, Art.Yellow, 0.12f);
+            if (MissFlash > 0f) cv.RectBlend(0, 0, Art.W, Art.H, Art.Red, MissFlash * 0.35f);
+            if (MilestoneFlash > 0f && Mathf.Repeat(time * 6f, 1f) < 0.5f) cv.RectBlend(0, 0, Art.W, Art.H, Art.Yellow, 0.12f);
 
             switch (state)
             {
@@ -349,18 +413,18 @@ namespace FireRescue
         void DrawHud()
         {
             cv.RectBlend(0, 0, Art.W, 12, Art.C(0, 0, 0), 0.45f);
-            cv.Text(sim.Mode == GameMode.A ? "GAME A" : "GAME B", 4, 3, Art.Grey);
-            cv.Text("SCORE " + sim.Score.ToString("0000"), 222, 3, Art.White);
+            cv.Text(mode == GameMode.A ? "GAME A" : mode == GameMode.B ? "GAME B" : "ARCADE", 4, 3, Art.Grey);
+            cv.Text("SCORE " + Score.ToString("0000"), 222, 3, Art.White);
             cv.Text("MISS", 118, 3, Art.Grey);
             for (int i = 0; i < GameSim.MaxMisses; i++)
             {
-                bool on = i < sim.Misses;
+                bool on = i < Misses;
                 int x = 146 + i * 10;
                 cv.Rect(x, 3, 7, 7, on ? Art.Red : Art.C(50, 50, 60));
                 if (on) cv.Text("X", x + 1, 3, Art.White, 1, false);
             }
-            cv.Text("SAVED " + sim.Saved, 4, 168, Art.Dim, 1, true);
-            cv.Text("BEST " + Mathf.Max(best, sim.Score).ToString("0000"), 250, 168, Art.Dim, 1, true);
+            cv.Text("SAVED " + Saved, 4, 168, Art.Dim, 1, true);
+            cv.Text("BEST " + Mathf.Max(best, Score).ToString("0000"), 250, 168, Art.Dim, 1, true);
         }
 
         void DrawTitle()
@@ -379,19 +443,20 @@ namespace FireRescue
             cv.TextCentered("CATCH THEM. BOUNCE THEM. SAVE THEM.", 160, 62, Art.White);
 
             bool blink = Mathf.Repeat(stateTime, 1f) < 0.65f;
-            if (blink) cv.TextCentered("PRESS 1 FOR GAME A  -  2 FOR GAME B", 160, 84, Art.Yellow);
+            if (blink) cv.TextCentered("1 CLASSIC A   2 CLASSIC B   3 ARCADE", 160, 84, Art.Yellow);
             cv.TextCentered("ARROWS OR A/D MOVE THE NET", 160, 100, Art.Grey);
             cv.TextCentered("P PAUSE   M SOUND   ESC QUIT", 160, 110, Art.Grey);
             cv.TextCentered("BEST A " + PlayerPrefs.GetInt("best_a", 0).ToString("0000") +
-                            "    BEST B " + PlayerPrefs.GetInt("best_b", 0).ToString("0000"), 160, 126, Art.White);
+                            "   B " + PlayerPrefs.GetInt("best_b", 0).ToString("0000") +
+                            "   ARCADE " + PlayerPrefs.GetInt("best_arcade", 0).ToString("0000"), 160, 126, Art.White);
             cv.TextCentered("MINDATTIC 2026", 160, 170, Art.Dim, 1);
         }
 
         void DrawGameOver()
         {
-            DrawPanel("GAME OVER", "SCORE " + sim.Score + "   SAVED " + sim.Saved, newBest ? "NEW BEST!" : "BEST " + best);
+            DrawPanel("GAME OVER", "SCORE " + Score + "   SAVED " + Saved, newBest ? "NEW BEST!" : "BEST " + best);
             if (stateTime > 1.0f && Mathf.Repeat(stateTime, 1f) < 0.65f)
-                cv.TextCentered("ENTER: TITLE    1 OR 2: AGAIN", 160, 108, Art.Yellow);
+                cv.TextCentered("ENTER: TITLE    1 / 2 / 3: AGAIN", 160, 108, Art.Yellow);
         }
 
         void DrawPanel(string head, string line1, string line2)
@@ -404,13 +469,25 @@ namespace FireRescue
             cv.TextCentered(line2, 160, 88, newBest && state == State.GameOver ? Art.Yellow : Art.Grey);
         }
 
-        void OnGUI()
+        /// <summary>Where the 320x180 frame sits on screen: the largest quarter-step scale that fits, centred.</summary>
+        static Rect FrameRect()
         {
-            if (Event.current.type != EventType.Repaint || cv == null) return;
             float scale = Mathf.Min(Screen.width / (float)Art.W, Screen.height / (float)Art.H);
             if (scale >= 1f) scale = Mathf.Floor(scale * 4f) / 4f;
             float w = Art.W * scale, h = Art.H * scale;
-            GUI.DrawTexture(new Rect((Screen.width - w) / 2f, (Screen.height - h) / 2f, w, h), cv.Tex, ScaleMode.StretchToFill, false);
+            return new Rect((Screen.width - w) / 2f, (Screen.height - h) / 2f, w, h);
+        }
+
+        static float CanvasX(float screenX)
+        {
+            Rect r = FrameRect();
+            return (screenX - r.x) / r.width * Art.W;
+        }
+
+        void OnGUI()
+        {
+            if (Event.current.type != EventType.Repaint || cv == null) return;
+            GUI.DrawTexture(FrameRect(), cv.Tex, ScaleMode.StretchToFill, false);
         }
 
         // ---- self-test screenshots (-shots <dir>) ---------------------------------------
@@ -419,7 +496,7 @@ namespace FireRescue
         {
             Directory.CreateDirectory(shotsDir);
             File.WriteAllBytes(Path.Combine(shotsDir, name + ".png"), cv.Tex.EncodeToPNG());
-            Debug.Log("[FireRescue] shot " + name + " score=" + sim.Score + " misses=" + sim.Misses + " saved=" + sim.Saved);
+            Debug.Log("[FireRescue] shot " + name + " mode=" + mode + " score=" + Score + " misses=" + Misses + " saved=" + Saved);
         }
 
         IEnumerator ShotScript()
@@ -449,7 +526,39 @@ namespace FireRescue
             while (state != State.GameOver && Time.time - t0 < 30f) yield return null;
             yield return new WaitForSeconds(1.6f);
             Shot("06-gameover");
+
+            // Arcade mode: the bot plays, then lets them fall.
+            StartGame(GameMode.Arcade);
+            bot = true;
+            yield return new WaitForSeconds(9f);
+            Shot("07-arcade-play");
+            t0 = Time.time;
+            while (!HeavyBounce() && Time.time - t0 < 20f) yield return null;
+            Shot("08-arcade-bounce");
+            asim.SpawnParrot();
+            yield return new WaitForSeconds(1.5f);
+            Shot("09-arcade-parrot");
+            asim.Score = Mathf.Max(asim.Score, 90);   // a busier sky
+            yield return new WaitForSeconds(14f);
+            Shot("10-arcade-busy");
+            Debug.Log("[FireRescue] arcade bot: score " + asim.Score + ", saved " + asim.Saved + ", misses " + asim.Misses);
+            bot = false;
+            t0 = Time.time;
+            while (asim.MissFlash <= 0f && Time.time - t0 < 20f) yield return null;
+            yield return new WaitForSeconds(0.5f);
+            Shot("11-arcade-miss");
+            t0 = Time.time;
+            while (state != State.GameOver && Time.time - t0 < 30f) yield return null;
+            yield return new WaitForSeconds(1.6f);
+            Shot("12-arcade-gameover");
             Application.Quit();
+        }
+
+        bool HeavyBounce()
+        {
+            foreach (Body b in asim.Bodies)
+                if (b.Phase == BodyPhase.Contact && b.Depth >= 6f && asim.SimTime - b.T0 > b.Dur * 0.4f) return true;
+            return false;
         }
     }
 }

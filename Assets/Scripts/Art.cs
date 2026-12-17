@@ -205,12 +205,12 @@ namespace FireRescue
             }
         }
 
-        public static void WindowFires(PixelCanvas cv, float t, bool lowWindowInUse)
+        public static void WindowFires(PixelCanvas cv, float t, bool lowWindowInUse, bool classicJumpWindows = true)
         {
             for (int i = 0; i < Windows.Count; i++)
             {
                 RectInt r = Windows[i];
-                bool jump = r.Equals(TopJumpWindow) || (lowWindowInUse && r.Equals(LowJumpWindow));
+                bool jump = classicJumpWindows && (r.Equals(TopJumpWindow) || (lowWindowInUse && r.Equals(LowJumpWindow)));
                 cv.Rect(r.x, r.y, r.width, r.height, jump ? C(70, 30, 20) : C(40, 14, 12));
                 for (int x = 0; x < r.width; x++)
                 {

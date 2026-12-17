@@ -19,6 +19,7 @@ framebuffer, a 5x7 bitmap font, and square-wave beeps.
 | Left / Right, A / D (or click/tap the left or right half) | Move the net |
 | 1 or Enter | Game A: one window, a gentler start |
 | 2 | Game B: two windows, faster |
+| 3 | Arcade: the same street with real gravity and a trampoline (hold a key, or the mouse, to walk the net) |
 | P / Esc | Pause (Q from the pause screen returns to the title) |
 | M | Sound on/off |
 
@@ -29,6 +30,17 @@ framebuffer, a 5x7 bitmap font, and square-wave beeps.
   when every landing can still be reached in time, so a gap of N zones always has at least N
   ticks to cross it.
 - The best score for each mode is saved.
+
+### Arcade
+
+Arcade is the same street with real physics. People appear at any window, wave, then leap. You can
+watch them fall under gravity, flip and tumble, and sink into the trampoline before it springs them
+toward the ambulance. Shadows on the street show where they will come down. The cast varies: men,
+women, larger men and women (they sink deeper and bounce lower), babies (light and floaty), dogs
+(they land legs-up), cats (always on their feet), and now and then a parrot who just flies off.
+The net walks rather than jumps between spots: hold Left/Right, or hold the mouse or a finger where
+you want it. New jumpers are only let out when every predicted landing can still be reached at the
+net's speed.
 
 ## Build
 
@@ -45,12 +57,15 @@ can serve it. The GitHub Page lives on the `gh-pages` branch: its `index.html` a
 the contents of `Build/WebGL` copied into `game/`.
 
 `Build/Windows/FireRescue.exe -shots <dir>` runs a scripted self-play. It saves screenshots of the
-title, play, the 200-point milestone, a miss and game over, then quits.
+title, play, the 200-point milestone, a miss and game over, then the same for Arcade (with a
+trampoline bounce and a parrot), then quits.
 
 ## Layout
 
 - `Assets/Scripts/GameSim.cs` holds the rules: the track, ticks, fair spawning, catches, misses
   and milestones.
+- `Assets/Scripts/ArcadeSim.cs` holds Arcade's physics, cast and fair spawning by predicted landings;
+  `Assets/Scripts/ArcadeView.cs` draws its cast, crew, trampoline, shadows and trails.
 - `Assets/Scripts/FireRescueGame.cs` holds the states, input, drawing, the attract demo and the
   self-test.
 - `Assets/Scripts/Art.cs` draws the sprites, backdrop, flames, ambulance and crew in code.
