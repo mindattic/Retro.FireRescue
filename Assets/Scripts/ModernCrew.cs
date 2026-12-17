@@ -17,6 +17,7 @@ namespace FireRescue
         const float Stand = 20.5f;          // each firefighter's centre from NetX: the pixel crew's 9 px sprites at NetX-25 and NetX+16
         const float Depth = 12f;            // behind the jumpers
         const float WalkPace = 70f;         // net speed (px/s) at which Walk plays at its own speed
+        const int Pads = 6;                 // boxes along the cloth for the ragdolls' limbs to land on
 
         static readonly Color Tan = new Color32(196, 150, 64, 255), Trousers = new Color32(150, 112, 46, 255), Helmet = new Color32(210, 40, 35, 255);
 
@@ -34,6 +35,7 @@ namespace FireRescue
         readonly Man[] men = new Man[2];
         ModernModels models;
         Transform net;
+        readonly Transform[] pads = new Transform[Pads];
         Mesh mesh;
         readonly Vector3[] verts = new Vector3[(2 * (int)Span + 1) * 2 + 8];
         float netX, sink;
@@ -156,6 +158,22 @@ namespace FireRescue
 
             net.gameObject.AddComponent<MeshFilter>().sharedMesh = mesh;
             net.gameObject.AddComponent<MeshRenderer>().sharedMaterials = new[] { cloth, frame };
+
+            // Deep enough front to back to catch a limb at any jumper's depth, thick enough not to be tunnelled.
+            for (int i = 0; i < Pads; i++)
+            {
+                pads[i] = new GameObject("Pad " + i).transform;
+                pads[i].SetParent(net, false);
+                pads[i].gameObject.AddComponent<BoxCollider>().size = new Vector3(2f * Span / Pads, 8f, 80f);
+            }
+        }
+
+        static float Sag(float x, float dipX, float dip)
+        {
+            float dx = x - dipX;
+            float span = dx < 0f ? dipX + Span : Span - dipX;
+            float f = Mathf.Clamp01(1f - Mathf.Abs(dx) / Mathf.Max(1f, span));
+            return dip * f * f * (3f - 2f * f);
         }
 
         /// <summary>The cloth pinned at both ends, pushed down (or springing up) around where it was hit, as the pixel net is.</summary>
@@ -165,10 +183,7 @@ namespace FireRescue
             for (int i = 0; i < cols; i++)
             {
                 float x = i - Span;
-                float dx = x - dipX;
-                float span = dx < 0f ? dipX + Span : Span - dipX;
-                float f = Mathf.Clamp01(1f - Mathf.Abs(dx) / Mathf.Max(1f, span));
-                float y = -(Art.NetY + dip * f * f * (3f - 2f * f));
+                float y = -(Art.NetY + Sag(x, dipX, dip));
                 verts[2 * i] = new Vector3(x, y, 0f);
                 verts[2 * i + 1] = new Vector3(x, y - 2f, 0f);
             }
@@ -190,6 +205,11 @@ namespace FireRescue
             net.localPosition = new Vector3(netX, 0f, Depth);
             PlaceNet(m.DipX, m.Dip);
             mesh.vertices = verts;
+            for (int i = 0; i < Pads; i++)
+            {
+                float x = -Span + (i + 0.5f) * 2f * Span / Pads;
+                pads[i].localPosition = new Vector3(x, -(Art.NetY + Sag(x, m.DipX, m.Dip)) - 4f, -Depth - 14f);
+            }
 
             float speed = Mathf.Abs(m.NetVel);
             for (int i = 0; i < 2; i++)

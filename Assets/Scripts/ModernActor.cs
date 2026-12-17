@@ -7,7 +7,9 @@ namespace FireRescue
 {
     /// <summary>
     /// One Modern mode mesh standing in for one ArcadeSim body: placed at its Pos and Angle (world x = canvas x,
-    /// world y = -canvas y), squashed like the sprite, and playing the clip its phase calls for.
+    /// world y = -canvas y), squashed like the sprite, and playing the clip its phase calls for. People animate
+    /// while they wait in the windows; once they jump they become ragdolls whose hips follow the sim, and once
+    /// they have fallen they go limp on the street.
     /// </summary>
     public sealed class ModernActor
     {
@@ -23,6 +25,11 @@ namespace FireRescue
         readonly Transform root, spin, yaw;
         readonly Renderer[] renderers;
         readonly Animator animator;
+        readonly GameObject model;
+        ModernRagdoll ragdoll;
+        Transform hipsTarget;               // where the hips ride on the sim's body, once the ragdoll has them
+        Vector2 lastPos;
+        float lastTime = -1f;
         readonly Kind kind;
         readonly float width, height;    // in canvas pixels, at full size
         readonly float depth;
@@ -43,7 +50,7 @@ namespace FireRescue
             yaw.SetParent(spin, false);
             depth = -(serial++ % 8) * 4f;   // keep overlapping meshes from cutting into each other
 
-            GameObject model = Object.Instantiate(PrefabFor(b, models), yaw, false);
+            model = Object.Instantiate(PrefabFor(b, models), yaw, false);
             renderers = model.GetComponentsInChildren<Renderer>();
             Bounds bounds = renderers[0].bounds;
             foreach (Renderer r in renderers)
@@ -80,6 +87,7 @@ namespace FireRescue
                 if (animator.isHuman) ShapeBones(kind);
             }
             lastX = b.Pos.x;
+            lastPos = b.Pos;
         }
 
         /// <summary>
@@ -157,19 +165,46 @@ namespace FireRescue
             else turn = facingLeft ? -110f : 110f;
             yaw.localRotation = Quaternion.Euler(0f, turn, 0f);
 
+            Vector3 velocity = Vector3.zero;
+            if (lastTime >= 0f && time > lastTime) velocity = new Vector3(b.Pos.x - lastPos.x, lastPos.y - b.Pos.y, 0f) / (time - lastTime);
+            lastPos = b.Pos;
+            lastTime = time;
+
             if (animator == null) return;
+            if (animator.isHuman && !waiting)
+            {
+                if (ragdoll == null) StartRagdoll(velocity);
+                if (b.Phase == BodyPhase.Fallen) ragdoll.Limp(velocity);
+                else ragdoll.Follow(hipsTarget.position, hipsTarget.rotation, velocity);
+                return;
+            }
             bool still = waiting || b.Phase == BodyPhase.Fallen;
             switch (kind)
             {
                 case Kind.Dog: Play(still ? models.DogIdle : models.DogGallop, 1f); break;
                 case Kind.Cat: Play(models.CatRun, still ? 0f : 1f); break;
                 case Kind.Parrot: break;
-                default:
-                    if (waiting) Play(tau > ArcadeSim.Wait - 0.25f ? models.Idle : models.Wave, 1f);
-                    else if (b.Phase == BodyPhase.Fallen) Play(models.Idle, 0f);
-                    else Play(models.Walk, b.Phase == BodyPhase.ToAmbulance ? 1f : 1.6f);
-                    break;
+                default: Play(tau > ArcadeSim.Wait - 0.25f ? models.Idle : models.Wave, 1f); break;   // waiting
             }
+        }
+
+        /// <summary>
+        /// The jump: the clip stops, the mesh leaves the posed hierarchy (at full size, unsquashed) for the cast's
+        /// own space, and a marker left on the hips' spot under the posed hierarchy is what the ragdoll's hips follow.
+        /// </summary>
+        void StartRagdoll(Vector3 velocity)
+        {
+            Vector3 squash = root.localScale;
+            root.localScale = Vector3.one;
+            if (graph.IsValid()) graph.Destroy();
+            animator.enabled = false;
+            Transform hips = animator.GetBoneTransform(HumanBodyBones.Hips);
+            hipsTarget = new GameObject("Hips Target").transform;
+            hipsTarget.SetParent(yaw, false);
+            hipsTarget.SetPositionAndRotation(hips.position, hips.rotation);
+            model.transform.SetParent(root.parent, true);
+            ragdoll = new ModernRagdoll(animator, height, velocity);
+            root.localScale = squash;
         }
 
         void Play(AnimationClip clip, float speed)
@@ -187,6 +222,7 @@ namespace FireRescue
         public void Destroy()
         {
             if (graph.IsValid()) graph.Destroy();
+            Object.Destroy(model);
             Object.Destroy(root.gameObject);
         }
     }

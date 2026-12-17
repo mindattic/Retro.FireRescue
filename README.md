@@ -47,8 +47,11 @@ net's speed.
 ### Modern
 
 Modern plays exactly like Arcade (the same simulation runs it), but the cast are animated 3D
-meshes: Quaternius' city people, a Shiba Inu, a cat and a parrot. They wave from the windows, pedal
-through the air, lie where they land, and the dogs and cats gallop. Babies are small with big heads,
+meshes: Quaternius' city people, a Shiba Inu, a cat and a parrot. People wave from the windows, then
+become ragdolls the moment they jump: their hips ride exactly where the simulation puts them (so
+every landing is as fair as in Arcade) while their heads, arms and legs flop under gravity, swing
+into the trampoline and spring back, and a missed jumper goes limp on the street. The dogs and cats
+gallop. Babies are small with big heads,
 and larger people are broader. The frame is three layers: the pixel backdrop, a transparent 3D
 layer from an orthographic camera mapped pixel for pixel onto it, and the pixel HUD on top. The crew
 are two 3D firefighters in tan coats and red helmets who walk the trampoline back and forth between

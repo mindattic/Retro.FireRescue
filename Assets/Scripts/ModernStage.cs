@@ -20,6 +20,8 @@ namespace FireRescue
         readonly List<Body> gone = new List<Body>();
         ModernCrew crew;
         float lastTime;
+        Vector3 savedGravity;
+        float savedStep;
 
         public ModernStage()
         {
@@ -59,19 +61,45 @@ namespace FireRescue
             RenderSettings.ambientMode = UnityEngine.Rendering.AmbientMode.Flat;
             RenderSettings.ambientLight = new Color(1.05f, 1.02f, 1.1f);
 
+            // The street the fallen ragdolls lie on.
+            var street = new GameObject("Street");
+            street.transform.SetParent(root.transform, false);
+            street.AddComponent<BoxCollider>().size = new Vector3(Art.W * 2f, 20f, 200f);
+            street.transform.localPosition = new Vector3(Art.W / 2f, -(Art.Ground + 1) - 10f, 0f);
+
             root.SetActive(false);
         }
 
+        /// <summary>
+        /// While it shows, the ragdolls fall under the sim's own gravity in canvas pixels, stepped at the frame
+        /// rate so fast limbs don't pass through the trampoline; the other modes keep Unity's defaults.
+        /// </summary>
         public bool Active
         {
             get => root.activeSelf;
-            set { if (root.activeSelf != value) root.SetActive(value); }
+            set
+            {
+                if (root.activeSelf == value) return;
+                root.SetActive(value);
+                if (value)
+                {
+                    savedGravity = Physics.gravity;
+                    savedStep = Time.fixedDeltaTime;
+                    Time.fixedDeltaTime = 1f / 60f;
+                }
+                else
+                {
+                    Physics.gravity = savedGravity;
+                    Time.fixedDeltaTime = savedStep;
+                }
+            }
         }
 
         /// <summary>Make, pose and retire meshes so there is exactly one per body in the sim.</summary>
         public void Sync(ArcadeSim m, float time)
         {
             if (models == null) return;
+            Physics.gravity = new Vector3(0f, -ArcadeSim.G * m.Speed * m.Speed, 0f);
             if (crew == null) crew = ModernCrew.Create(root.transform, models);
             crew.Sync(m, Mathf.Clamp(time - lastTime, 0f, 0.1f));
             lastTime = time;
