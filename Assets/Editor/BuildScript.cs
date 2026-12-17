@@ -40,6 +40,38 @@ namespace FireRescue.EditorTools
                 EditorApplication.Exit(report.summary.result == BuildResult.Succeeded ? 0 : 1);
         }
 
+        const string WebGLOutPath = "Build/WebGL";
+
+        /// <summary>
+        /// Batch entry point for the playable web build (the GitHub Page). Uncompressed, because GitHub Pages
+        /// can't send the Content-Encoding header that Brotli or gzip builds need.
+        /// </summary>
+        [MenuItem("Fire Rescue/Build WebGL")]
+        public static void BuildWebGL()
+        {
+            EnsurePipeline();
+            EnsureScene();
+            PlayerSettings.companyName = "MindAttic";
+            PlayerSettings.productName = "Fire Rescue";
+            PlayerSettings.runInBackground = true;
+            PlayerSettings.WebGL.compressionFormat = WebGLCompressionFormat.Disabled;
+            PlayerSettings.WebGL.decompressionFallback = false;
+            PlayerSettings.defaultWebScreenWidth = 960;
+            PlayerSettings.defaultWebScreenHeight = 540;
+
+            var options = new BuildPlayerOptions
+            {
+                scenes = new[] { ScenePath },
+                locationPathName = WebGLOutPath,
+                target = BuildTarget.WebGL,
+                options = BuildOptions.None
+            };
+            BuildReport report = BuildPipeline.BuildPlayer(options);
+            Debug.Log("[FireRescue] WebGL build " + report.summary.result + " -> " + WebGLOutPath + " (" + report.summary.totalSize + " bytes)");
+            if (Application.isBatchMode)
+                EditorApplication.Exit(report.summary.result == BuildResult.Succeeded ? 0 : 1);
+        }
+
         const string PipelinePath = "Assets/Settings/FireRescueURP.asset";
         const string RendererPath = "Assets/Settings/FireRescueURP_Renderer.asset";
 

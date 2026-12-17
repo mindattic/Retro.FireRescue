@@ -8,6 +8,10 @@ the ambulance.
 All art and sound are made in code at start-up, with no imported assets: a 320x180 pixel
 framebuffer, a 5x7 bitmap font, and square-wave beeps.
 
+**Play it in your browser: https://mindattic.github.io/Retro.FireRescue/**
+
+![Bouncing a jumper toward the ambulance](https://mindattic.github.io/Retro.FireRescue/shots/02-play.png)
+
 ## Play
 
 | Key | Action |
@@ -35,6 +39,10 @@ framebuffer, a 5x7 bitmap font, and square-wave beeps.
 ```
 
 `run.bat` opens the same menu on a double-click.
+
+`./build-webgl.ps1` makes the playable web version in `Build/WebGL`, uncompressed so GitHub Pages
+can serve it. The GitHub Page lives on the `gh-pages` branch: its `index.html` and `shots/`, with
+the contents of `Build/WebGL` copied into `game/`.
 
 `Build/Windows/FireRescue.exe -shots <dir>` runs a scripted self-play. It saves screenshots of the
 title, play, the 200-point milestone, a miss and game over, then quits.

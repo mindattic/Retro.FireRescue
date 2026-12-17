@@ -20,3 +20,4 @@
 *.opendb
 *.VC.db
 crashlytics-buildid.txt
+/[Dd]ata/
