@@ -120,7 +120,8 @@ namespace FireRescue
         {
             state = State.GameOver;
             stateTime = 0f;
-            if (sim.Score > best)
+            // The -shots self-play is a bot with a forced score jump: never let it overwrite the player's best.
+            if (shotsDir == null && sim.Score > best)
             {
                 best = sim.Score;
                 newBest = true;
@@ -335,7 +336,7 @@ namespace FireRescue
             }
 
             float tween = Mathf.SmoothStep(0f, 1f, Mathf.Clamp01(sim.Phase / 0.3f));
-            if (sim.Freeze > 0f) tween = 1f;
+            if (sim.Freeze > 0f || sim.Settled) tween = 1f;
             Vector2 a0 = Track.Pos(j.Prev, j.Low), a1 = Track.Pos(j.Index, j.Low);
             Vector2 pos = Vector2.Lerp(a0, a1, tween);
             bool falling = j.Index <= Track.Catch[0] && !j.Pending;

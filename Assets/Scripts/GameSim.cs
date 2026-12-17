@@ -78,6 +78,7 @@ namespace FireRescue
         public float MilestoneFlash;
         public float MissFlash;
         public int TickCount;
+        public bool Settled;        // a freeze began this tick: hold jumpers at their landed spots until the next tick
         public readonly List<Jumper> Jumpers = new List<Jumper>();
 
         public Action<Sfx> OnSfx;
@@ -181,6 +182,7 @@ namespace FireRescue
         {
             TickCount++;
             sfxThisTick = false;
+            Settled = false;
             TickInterval = Interval();
 
             // A jumper still pending at the next tick is resolved now.
@@ -230,6 +232,7 @@ namespace FireRescue
                 bool hadMisses = Misses > 0;
                 Misses = 0;
                 Freeze = MilestoneFreeze;
+                Settled = true;
                 MilestoneFlash = MilestoneFreeze;
                 Emit(Sfx.Milestone);
                 OnFloater?.Invoke(hadMisses ? "MISSES CLEARED!" : "BONUS!", 165f, 70f, new Color32(255, 230, 90, 255));
@@ -244,6 +247,7 @@ namespace FireRescue
             j.FallZone = Track.ZoneOf(j.Index);
             Misses++;
             Freeze = MissFreeze;
+            Settled = true;
             MissFlash = 0.5f;
             OnFloater?.Invoke("OUCH!", Track.ZoneX[Mathf.Max(0, j.FallZone)], 118f, new Color32(255, 90, 70, 255));
             if (Misses >= MaxMisses)
