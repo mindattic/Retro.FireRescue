@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fire Rescue</title>
+<meta name="description" content="Fire Rescue: a retro catch-and-bounce arcade game. Move the net, bounce the jumpers, fill the ambulance. Play it in your browser.">
+<style>
+  :root { --bg:#0b0a1c; --panel:#15122b; --ink:#f5f5f5; --dim:#9a98b5; --fire:#ff8c1e; --gold:#ffdc46; --red:#dc3228; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:radial-gradient(ellipse at 15% 0%, #3a1830 0%, var(--bg) 55%); background-color:var(--bg);
+         color:var(--ink); font:16px/1.55 system-ui, -apple-system, "Segoe UI", sans-serif; }
+  main { max-width:1000px; margin:0 auto; padding:28px 18px 60px; }
+  h1 { font:900 clamp(2.4rem, 7vw, 4.2rem)/1 ui-monospace, "Cascadia Mono", Consolas, monospace; letter-spacing:.06em; margin:8px 0 6px;
+       background:linear-gradient(180deg, var(--gold), var(--fire) 60%, var(--red)); -webkit-background-clip:text; background-clip:text; color:transparent; }
+  .tag { color:var(--dim); margin:0 0 22px; font-family:ui-monospace, Consolas, monospace; letter-spacing:.08em; text-transform:uppercase; font-size:.85rem; }
+  .stage { position:relative; width:100%; aspect-ratio:16/9; background:#000; border:2px solid #2a2547; border-radius:6px; overflow:hidden;
+           box-shadow:0 0 0 1px #000, 0 18px 60px -20px #ff8c1e55; }
+  #unity-canvas { width:100%; height:100%; display:block; background:#000; outline:none; }
+  #start { position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:14px;
+           background:#000c center/cover no-repeat; cursor:pointer; border:0; color:var(--ink); font:inherit; }
+  #start span { background:var(--fire); color:#1a0d00; font:800 1.15rem ui-monospace, Consolas, monospace; letter-spacing:.1em;
+                padding:12px 26px; border-radius:4px; box-shadow:0 4px 0 #a44f00; }
+  #start small { background:#000a; padding:4px 10px; border-radius:3px; color:var(--dim); }
+  #bar { position:absolute; left:10%; right:10%; bottom:12%; height:8px; background:#222; border-radius:4px; display:none; }
+  #bar i { display:block; height:100%; width:0; background:var(--fire); border-radius:4px; transition:width .15s; }
+  .row { display:flex; gap:10px; justify-content:flex-end; margin:8px 0 0; }
+  .row button { background:none; border:1px solid #3a3460; color:var(--dim); padding:5px 12px; border-radius:4px; cursor:pointer; font:inherit; font-size:.85rem; }
+  .row button:hover { color:var(--ink); border-color:var(--fire); }
+  section { margin-top:38px; }
+  h2 { font:800 1.05rem ui-monospace, Consolas, monospace; letter-spacing:.12em; text-transform:uppercase; color:var(--gold); margin:0 0 12px; }
+  .cols { display:grid; grid-template-columns:repeat(auto-fit, minmax(280px, 1fr)); gap:22px; }
+  table { border-collapse:collapse; width:100%; }
+  td { padding:6px 8px; border-bottom:1px solid #26223f; vertical-align:top; }
+  td:first-child { white-space:nowrap; color:var(--gold); font-family:ui-monospace, Consolas, monospace; font-size:.9rem; }
+  ul { margin:0; padding-left:20px; } li { margin:4px 0; }
+  .shots { display:grid; grid-template-columns:repeat(auto-fit, minmax(220px, 1fr)); gap:12px; }
+  .shots figure { margin:0; background:var(--panel); border:1px solid #26223f; border-radius:5px; overflow:hidden; }
+  .shots img { width:100%; display:block; image-rendering:pixelated; aspect-ratio:16/9; }
+  .shots figcaption { padding:6px 10px; color:var(--dim); font-size:.85rem; }
+  footer { margin-top:44px; color:var(--dim); font-size:.85rem; border-top:1px solid #26223f; padding-top:14px; }
+  a { color:var(--fire); }
+</style>
+</head>
+<body>
+<main>
+  <h1>FIRE RESCUE</h1>
+  <p class="tag">Catch them. Bounce them. Save them.</p>
+
+  <div class="stage">
+    <canvas id="unity-canvas" width="960" height="540" tabindex="-1"></canvas>
+    <button id="start" style="background-image:url(shots/02-play.png)">
+      <span>&#9654; PLAY</span>
+      <small>Runs in your browser &middot; about 56about 56&nbsp;MBnbsp;MB</small>
+    </button>
+    <div id="bar"><i></i></div>
+  </div>
+  <div class="row"><button id="fs" type="button">Full screen</button></div>
+
+  <section class="cols">
+    <div>
+      <h2>How to play</h2>
+      <p>People are leaping from the windows of a burning building. Your two firefighters hold a rescue net,
+         and you move it between three spots on the street. Each jumper bounces from the first spot to the
+         second, then to the third, and then into the ambulance.</p>
+      <ul>
+        <li>Every bounce is a point.</li>
+        <li>A jumper who lands where the net isn't is a miss. Three misses end the game.</li>
+        <li>At 200 and 500 points, then every 500 after, all your misses are cleared.</li>
+        <li>It gets faster, and busier, as your score climbs, but every landing stays reachable.</li>
+      </ul>
+    </div>
+    <div>
+      <h2>Controls</h2>
+      <table>
+        <tr><td>&larr; &rarr; / A D</td><td>Move the net (or click the left or right half)</td></tr>
+        <tr><td>1 / Enter</td><td>Game A: one window, a gentler start</td></tr>
+        <tr><td>2</td><td>Game B: two windows, faster</td></tr>
+        <tr><td>P / Esc</td><td>Pause (Q from the pause screen returns to the title)</td></tr>
+        <tr><td>M</td><td>Sound on or off</td></tr>
+      </table>
+    </div>
+  </section>
+
+  <section>
+    <h2>Screenshots</h2>
+    <div class="shots">
+      <figure><img src="shots/01-title.png" alt="The title screen over the attract demo" loading="lazy"><figcaption>Title and attract demo</figcaption></figure>
+      <figure><img src="shots/02-play.png" alt="Gameplay: a jumper bouncing off the net" loading="lazy"><figcaption>Bouncing jumpers to the ambulance</figcaption></figure>
+      <figure><img src="shots/03-play-later.png" alt="Gameplay later in a run, with more jumpers" loading="lazy"><figcaption>Busier later in a run</figcaption></figure>
+      <figure><img src="shots/04-milestone.png" alt="The 200-point milestone" loading="lazy"><figcaption>The 200-point milestone</figcaption></figure>
+      <figure><img src="shots/05-miss.png" alt="A missed jumper" loading="lazy"><figcaption>A miss</figcaption></figure>
+      <figure><img src="shots/06-gameover.png" alt="The game over screen" loading="lazy"><figcaption>Game over</figcaption></figure>
+    </div>
+  </section>
+
+  <footer>
+    Made in Unity 7. Every picture and sound is made in code at start-up: a 320&times;180 framebuffer,
+    a 5&times;7 bitmap font and square-wave beeps. &middot;
+    <a href="https://github.com/mindattic/Retro.FireRescue">Source on GitHub</a> &middot; MindAttic 2026
+  </footer>
+</main>
+
+<script>
+  const canvas = document.getElementById("unity-canvas");
+  const start = document.getElementById("start");
+  const bar = document.getElementById("bar"), fill = bar.querySelector("i");
+  let instance = null;
+
+  // Keep the game's keys (arrows, space) from scrolling the page while it has focus.
+  window.addEventListener("keydown", e => {
+    if (instance && document.activeElement === canvas && ["ArrowLeft","ArrowRight","ArrowUp","ArrowDown"," "].includes(e.key)) e.preventDefault();
+  }, { passive:false });
+
+  start.addEventListener("click", () => {
+    start.style.display = "none";
+    bar.style.display = "block";
+    const s = document.createElement("script");
+    s.src = "game/Build/WebGL.loader.js";
+    s.onload = () => createUnityInstance(canvas, {
+      dataUrl: "game/Build/WebGL.data",
+      frameworkUrl: "game/Build/WebGL.framework.js",
+      codeUrl: "game/Build/WebGL.wasm",
+      companyName: "MindAttic", productName: "Fire Rescue", productVersion: "1.0",
+    }, p => { fill.style.width = (p * 100) + "%"; })
+      .then(u => { instance = u; bar.style.display = "none"; canvas.focus(); })
+      .catch(err => { bar.style.display = "none"; start.style.display = "flex"; start.querySelector("small").textContent = "Couldn't start the game: " + err; });
+    document.body.appendChild(s);
+  });
+  canvas.addEventListener("click", () => canvas.focus());
+  document.getElementById("fs").addEventListener("click", () => { if (instance) instance.SetFullscreen(1); else start.click(); });
+</script>
+</body>
+</html>
