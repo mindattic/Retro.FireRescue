@@ -205,12 +205,13 @@ namespace FireRescue
 
         // ---- drawing -------------------------------------------------------------------
 
-        public static void Draw(PixelCanvas cv, ArcadeSim m, float time)
+        /// <summary>With sprites off (Modern mode, whose cast are meshes) only the shadows, crew, trails and dizzy stars are drawn.</summary>
+        public static void Draw(PixelCanvas cv, ArcadeSim m, float time, bool sprites = true)
         {
             // In the windows: pop in, then wave until it is their turn.
             foreach (Body b in m.Bodies)
             {
-                if (b.Phase != BodyPhase.Waiting) continue;
+                if (b.Phase != BodyPhase.Waiting || !sprites) continue;
                 float tau = m.SimTime - b.T0;
                 float a = Mathf.Clamp01(tau / 0.2f);
                 float bob = Mathf.Repeat(time * 3f + b.Window, 1f) < 0.5f ? 0f : 1f;
@@ -245,7 +246,7 @@ namespace FireRescue
                 if (b.Phase == BodyPhase.Fallen)
                 {
                     bool blink = b.FallenTimer < 0.4f && Mathf.Repeat(time * 10f, 1f) < 0.5f;
-                    if (!blink) cv.SpriteXform(s, b.Pos.x, b.Pos.y, b.Angle);
+                    if (!blink && sprites) cv.SpriteXform(s, b.Pos.x, b.Pos.y, b.Angle);
                     for (int k = 0; k < 3; k++)
                     {
                         float a = time * 6f + k * 2.1f;
@@ -253,6 +254,7 @@ namespace FireRescue
                     }
                     continue;
                 }
+                if (!sprites) continue;
                 float flip = b.Kind == Kind.Parrot ? 0f : b.Angle;
                 cv.SpriteXform(s, b.Pos.x, b.Pos.y, flip, b.SquashX, b.SquashY);
             }

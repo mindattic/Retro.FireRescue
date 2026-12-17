@@ -1,0 +1,36 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 37e4a988209111645ab6cee75fd42ad3, type: 3}
+  m_Name: ModernModels
+  m_EditorClassIdentifier: Assembly-CSharp::FireRescue.ModernModels
+  Men:
+  - {fileID: 919132149155446097, guid: 991f567e619a1bc4bbf8f4c7b88f6533, type: 3}
+  - {fileID: 919132149155446097, guid: e52bf2737ae653145b89a039b957ba63, type: 3}
+  - {fileID: 919132149155446097, guid: 9dae81165ec5cea4395d56f02402ce2e, type: 3}
+  - {fileID: 919132149155446097, guid: 0dcfc8407f65b7449a05463741ecf94a, type: 3}
+  - {fileID: 919132149155446097, guid: 428471296b8aeee4bbbad80b56964fd3, type: 3}
+  - {fileID: 919132149155446097, guid: a4cda2e957a99da479af0c015d42f68e, type: 3}
+  - {fileID: 919132149155446097, guid: d202390caa63e494d88b2e6d7bdc5cac, type: 3}
+  Women:
+  - {fileID: 919132149155446097, guid: 7f2427d994daced499e44a746fa0ee6f, type: 3}
+  - {fileID: 919132149155446097, guid: 1e55b37949a958448bf9d75168550418, type: 3}
+  - {fileID: 919132149155446097, guid: 786f626028a1c9243a132db7ee792b91, type: 3}
+  - {fileID: 919132149155446097, guid: 63a8531a252854f488a2ff373538cca8, type: 3}
+  Dog: {fileID: 919132149155446097, guid: f9354ef278da6a7419f5180be54fa59c, type: 3}
+  Cat: {fileID: 919132149155446097, guid: aff0464f4ba4f7c41ab07811d1b30a0b, type: 3}
+  Parrot: {fileID: 919132149155446097, guid: 2147ce9f3c6eb3f4082415ce398b6aca, type: 3}
+  Idle: {fileID: 9061338213343248790, guid: 9702bdbb418d514469bb141babde9a29, type: 3}
+  Walk: {fileID: -5599002979973759676, guid: 9702bdbb418d514469bb141babde9a29, type: 3}
+  Wave: {fileID: -9021793991225143758, guid: 9702bdbb418d514469bb141babde9a29, type: 3}
+  DogIdle: {fileID: -5105944257485555118, guid: f9354ef278da6a7419f5180be54fa59c, type: 3}
+  DogGallop: {fileID: -7666980397028532464, guid: f9354ef278da6a7419f5180be54fa59c, type: 3}
+  CatRun: {fileID: -7938638580834319191, guid: aff0464f4ba4f7c41ab07811d1b30a0b, type: 3}

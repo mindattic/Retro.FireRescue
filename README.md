@@ -5,8 +5,9 @@ building. Your two firefighters hold a rescue net, and you move it between three
 street. Each jumper bounces from the first spot to the second, then to the third, and then into
 the ambulance.
 
-All art and sound are made in code at start-up, with no imported assets: a 320x180 pixel
-framebuffer, a 5x7 bitmap font, and square-wave beeps.
+All art and sound are made in code at start-up: a 320x180 pixel framebuffer, a 5x7 bitmap font,
+and square-wave beeps. The one exception is Modern mode's 3D meshes, credited in
+[THIRD_PARTY.md](THIRD_PARTY.md).
 
 **Play it in your browser: https://mindattic.github.io/Retro.FireRescue/**
 
@@ -20,6 +21,7 @@ framebuffer, a 5x7 bitmap font, and square-wave beeps.
 | 1 or Enter | Game A: one window, a gentler start |
 | 2 | Game B: two windows, faster |
 | 3 | Arcade: the same street with real gravity and a trampoline (hold a key, or the mouse, to walk the net) |
+| 4 | Modern: Arcade's game with 3D people, pets and parrots |
 | P / Esc | Pause (Q from the pause screen returns to the title) |
 | M | Sound on/off |
 
@@ -42,6 +44,15 @@ The net walks rather than jumps between spots: hold Left/Right, or hold the mous
 you want it. New jumpers are only let out when every predicted landing can still be reached at the
 net's speed.
 
+### Modern
+
+Modern plays exactly like Arcade (the same simulation runs it), but the cast are animated 3D
+meshes: Quaternius' city people, a Shiba Inu, a cat and a parrot. They wave from the windows, pedal
+through the air, lie where they land, and the dogs and cats gallop. Babies are small with big heads,
+and larger people are broader. The frame is three layers: the pixel backdrop, a transparent 3D
+layer from an orthographic camera mapped pixel for pixel onto it, and the pixel HUD on top. The crew
+and trampoline are still the pixel ones for now.
+
 ## Build
 
 ```powershell
@@ -58,7 +69,8 @@ the contents of `Build/WebGL` copied into `game/`.
 
 `Build/Windows/FireRescue.exe -shots <dir>` runs a scripted self-play. It saves screenshots of the
 title, play, the 200-point milestone, a miss and game over, then the same for Arcade (with a
-trampoline bounce and a parrot), then quits.
+trampoline bounce and a parrot) and for Modern, then quits. The title's attract demo takes turns
+with Arcade, Classic B and Modern.
 
 ## Layout
 
@@ -66,10 +78,14 @@ trampoline bounce and a parrot), then quits.
   and milestones.
 - `Assets/Scripts/ArcadeSim.cs` holds Arcade's physics, cast and fair spawning by predicted landings;
   `Assets/Scripts/ArcadeView.cs` draws its cast, crew, trampoline, shadows and trails.
+- `Assets/Scripts/ModernStage.cs` is Modern's 3D layer (camera, light, render texture), with one
+  `Assets/Scripts/ModernActor.cs` per body: the posed, animated mesh. `Assets/Scripts/ModernModels.cs`
+  is the list of meshes and clips, kept in `Assets/Resources/ModernModels.asset`.
 - `Assets/Scripts/FireRescueGame.cs` holds the states, input, drawing, the attract demo and the
   self-test.
 - `Assets/Scripts/Art.cs` draws the sprites, backdrop, flames, ambulance and crew in code.
 - `Assets/Scripts/PixelCanvas.cs` is the framebuffer, sprite blitter and bitmap font.
 - `Assets/Scripts/Buzzer.cs` is the one-voice square-wave sound.
 - `Assets/Editor/BuildScript.cs` is the batch build entry point. It also creates the scene if it
-  is missing.
+  is missing. `Assets/Editor/ModernModelsBuilder.cs` fills `ModernModels.asset` from
+  `Assets/ThirdParty`, whose import settings are in `Assets/Editor/ThirdPartyModelImporter.cs`.

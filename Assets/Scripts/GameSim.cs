@@ -4,7 +4,7 @@ using UnityEngine;
 
 namespace FireRescue
 {
-    public enum GameMode { A, B, Arcade }
+    public enum GameMode { A, B, Arcade, Modern }
 
     public enum Sfx { Tick, Move, Bounce, Rescue, Miss, Milestone, Start, GameOver, Pause, Boing, BoingHeavy, BoingLight, Bark, Meow, Squawk }
 

@@ -39,12 +39,25 @@ namespace FireRescue
             if (a >= 1f) { Px[Idx(x, y)] = c; return; }
             int i = Idx(x, y);
             Color32 d = Px[i];
+            if (d.a == 255)
+            {
+                Px[i] = new Color32(
+                    (byte)(d.r + (c.r - d.r) * a),
+                    (byte)(d.g + (c.g - d.g) * a),
+                    (byte)(d.b + (c.b - d.b) * a),
+                    255);
+                return;
+            }
+            // A see-through canvas (Modern mode's overlay): paint "over" what little is there.
+            float da = d.a / 255f * (1f - a), oa = a + da;
             Px[i] = new Color32(
-                (byte)(d.r + (c.r - d.r) * a),
-                (byte)(d.g + (c.g - d.g) * a),
-                (byte)(d.b + (c.b - d.b) * a),
-                255);
+                (byte)((c.r * a + d.r * da) / oa),
+                (byte)((c.g * a + d.g * da) / oa),
+                (byte)((c.b * a + d.b * da) / oa),
+                (byte)(oa * 255f));
         }
+
+        public void Clear() => Array.Clear(Px, 0, Px.Length);
 
         public void Add(int x, int y, int r, int g, int b)
         {

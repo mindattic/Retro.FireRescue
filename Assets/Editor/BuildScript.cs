@@ -19,6 +19,7 @@ namespace FireRescue.EditorTools
         {
             EnsurePipeline();
             EnsureScene();
+            ModernModelsBuilder.Ensure();
             PlayerSettings.companyName = "MindAttic";
             PlayerSettings.productName = "Fire Rescue";
             PlayerSettings.fullScreenMode = FullScreenMode.Windowed;
@@ -51,6 +52,7 @@ namespace FireRescue.EditorTools
         {
             EnsurePipeline();
             EnsureScene();
+            ModernModelsBuilder.Ensure();
             PlayerSettings.companyName = "MindAttic";
             PlayerSettings.productName = "Fire Rescue";
             PlayerSettings.runInBackground = true;
@@ -109,6 +111,7 @@ namespace FireRescue.EditorTools
         {
             EnsurePipeline();
             EnsureScene();
+            ModernModelsBuilder.Ensure();
             AssetDatabase.SaveAssets();
             if (Application.isBatchMode) EditorApplication.Exit(0);
         }
