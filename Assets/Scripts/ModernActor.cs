@@ -12,7 +12,7 @@ namespace FireRescue
     public sealed class ModernActor
     {
         // Sizes in canvas pixels: people by height, animals by their longest side.
-        const float AdultHeight = 20f, BabyScale = 0.45f, BabyHead = 1.6f;
+        const float AdultHeight = 25f, BabyScale = 0.45f, BabyHead = 1.6f;
         const float DogSize = 11f, CatSize = 10f, ParrotSize = 8f;
         const float WindowW = 12f, WindowH = 17f;    // what fits inside a 13x18 window
 
@@ -86,7 +86,7 @@ namespace FireRescue
         /// The models' colours came from glTF, where they are linear, but were imported as if sRGB, so they
         /// render far too dark: share one corrected copy of each material instead.
         /// </summary>
-        static Material Matte(Material src)
+        public static Material Matte(Material src)
         {
             if (src == null) return null;
             if (matte.TryGetValue(src, out Material m)) return m;

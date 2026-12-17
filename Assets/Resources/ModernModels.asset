@@ -28,6 +28,7 @@ MonoBehaviour:
   Dog: {fileID: 919132149155446097, guid: f9354ef278da6a7419f5180be54fa59c, type: 3}
   Cat: {fileID: 919132149155446097, guid: aff0464f4ba4f7c41ab07811d1b30a0b, type: 3}
   Parrot: {fileID: 919132149155446097, guid: 2147ce9f3c6eb3f4082415ce398b6aca, type: 3}
+  Firefighter: {fileID: 919132149155446097, guid: 9702bdbb418d514469bb141babde9a29, type: 3}
   Idle: {fileID: 9061338213343248790, guid: 9702bdbb418d514469bb141babde9a29, type: 3}
   Walk: {fileID: -5599002979973759676, guid: 9702bdbb418d514469bb141babde9a29, type: 3}
   Wave: {fileID: -9021793991225143758, guid: 9702bdbb418d514469bb141babde9a29, type: 3}

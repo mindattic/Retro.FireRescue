@@ -205,7 +205,7 @@ namespace FireRescue
 
         // ---- drawing -------------------------------------------------------------------
 
-        /// <summary>With sprites off (Modern mode, whose cast are meshes) only the shadows, crew, trails and dizzy stars are drawn.</summary>
+        /// <summary>With sprites off (Modern mode, whose cast are meshes) only the shadows, trails and dizzy stars are drawn (the crew and trampoline are meshes too).</summary>
         public static void Draw(PixelCanvas cv, ArcadeSim m, float time, bool sprites = true)
         {
             // In the windows: pop in, then wave until it is their turn.
@@ -229,7 +229,7 @@ namespace FireRescue
                 cv.RectBlend(Mathf.RoundToInt(b.Pos.x - w / 2f), Art.Ground + 1, w, 2, C(0, 0, 0), alpha);
             }
 
-            DrawCrew(cv, m, time);
+            if (sprites) DrawCrew(cv, m, time);
 
             foreach (Body b in m.Bodies)
             {

@@ -11,6 +11,7 @@ namespace FireRescue
         public GameObject[] Men;
         public GameObject[] Women;
         public GameObject Dog, Cat, Parrot;
+        public GameObject Firefighter;              // Worker.fbx, recoloured at run time
         public AnimationClip Idle, Walk, Wave;      // Worker.fbx's Humanoid clips: every person shares them
         public AnimationClip DogIdle, DogGallop, CatRun;
 

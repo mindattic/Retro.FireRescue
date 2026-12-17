@@ -30,6 +30,7 @@ namespace FireRescue.EditorTools
             models.Dog = Model(Animals + "ShibaInu.fbx");
             models.Cat = Model(Animals + "Cat.fbx");
             models.Parrot = Model("Assets/ThirdParty/PolyByGoogle/Parrot.fbx");
+            models.Firefighter = Model(People + "Worker.fbx");
             models.Idle = Clip(People + "Worker.fbx", "Idle");
             models.Walk = Clip(People + "Worker.fbx", "Walk");
             models.Wave = Clip(People + "Worker.fbx", "Wave");

@@ -51,7 +51,9 @@ meshes: Quaternius' city people, a Shiba Inu, a cat and a parrot. They wave from
 through the air, lie where they land, and the dogs and cats gallop. Babies are small with big heads,
 and larger people are broader. The frame is three layers: the pixel backdrop, a transparent 3D
 layer from an orthographic camera mapped pixel for pixel onto it, and the pixel HUD on top. The crew
-and trampoline are still the pixel ones for now.
+are two 3D firefighters in tan coats and red helmets who walk the trampoline back and forth between
+their hands (backwards for one of them), and the red-and-white trampoline sinks where it is hit and
+springs back, with the crew bracing under heavy landings.
 
 ## Build
 

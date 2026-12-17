@@ -5,8 +5,8 @@ namespace FireRescue
 {
     /// <summary>
     /// Modern mode's 3D layer: an orthographic camera mapped 1:1 onto the 320x180 canvas (world x = canvas x,
-    /// world y = -canvas y) renders one posed mesh per ArcadeSim body into a transparent texture, which the
-    /// game draws between the pixel backdrop and the pixel HUD.
+    /// world y = -canvas y) renders one posed mesh per ArcadeSim body, plus the crew and trampoline, into a
+    /// transparent texture, which the game draws between the pixel backdrop and the pixel HUD.
     /// </summary>
     public sealed class ModernStage
     {
@@ -18,6 +18,8 @@ namespace FireRescue
         readonly ModernModels models;
         readonly Dictionary<Body, ModernActor> actors = new Dictionary<Body, ModernActor>();
         readonly List<Body> gone = new List<Body>();
+        ModernCrew crew;
+        float lastTime;
 
         public ModernStage()
         {
@@ -52,10 +54,10 @@ namespace FireRescue
             lightGo.transform.rotation = Quaternion.Euler(35f, -25f, 0f);
             Light sun = lightGo.AddComponent<Light>();
             sun.type = LightType.Directional;
-            sun.intensity = 2f;
+            sun.intensity = 2.6f;
             sun.shadows = LightShadows.None;
             RenderSettings.ambientMode = UnityEngine.Rendering.AmbientMode.Flat;
-            RenderSettings.ambientLight = new Color(0.85f, 0.82f, 0.9f);
+            RenderSettings.ambientLight = new Color(1.05f, 1.02f, 1.1f);
 
             root.SetActive(false);
         }
@@ -70,6 +72,9 @@ namespace FireRescue
         public void Sync(ArcadeSim m, float time)
         {
             if (models == null) return;
+            if (crew == null) crew = ModernCrew.Create(root.transform, models);
+            crew.Sync(m, Mathf.Clamp(time - lastTime, 0f, 0.1f));
+            lastTime = time;
             foreach (Body b in m.Bodies)
             {
                 if (!actors.TryGetValue(b, out ModernActor a)) actors[b] = a = new ModernActor(b, models, cast);
