@@ -51,7 +51,7 @@
     <canvas id="unity-canvas" width="960" height="540" tabindex="-1"></canvas>
     <button id="start" style="background-image:url(shots/02-play.png)">
       <span>&#9654; PLAY</span>
-      <small>Runs in your browser &middot; about 56about 56&nbsp;MBnbsp;MB</small>
+      <small>Runs in your browser &middot; about an 18&nbsp;MB download</small>
     </button>
     <div id="bar"><i></i></div>
   </div>
@@ -128,6 +128,8 @@
     document.body.appendChild(s);
   });
   canvas.addEventListener("click", () => canvas.focus());
+  // index.html?play starts the game straight away (a link that skips the Play button).
+  if (new URLSearchParams(location.search).has("play")) start.click();
   document.getElementById("fs").addEventListener("click", () => { if (instance) instance.SetFullscreen(1); else start.click(); });
 </script>
 </body>
