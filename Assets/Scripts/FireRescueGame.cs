@@ -459,14 +459,20 @@ namespace FireRescue
                 return;
             }
 
-            float tween = Mathf.SmoothStep(0f, 1f, Mathf.Clamp01(sim.Phase / 0.3f));
-            if (sim.Freeze > 0f || sim.Settled) tween = 1f;
-            Vector2 a0 = Track.Pos(j.Prev, j.Low), a1 = Track.Pos(j.Index, j.Low);
-            Vector2 pos = Vector2.Lerp(a0, a1, tween);
-            bool falling = j.Index <= Track.Catch[0] && !j.Pending;
-            int rot = falling ? 0 : (j.Index + (tween > 0.5f ? 1 : 0)) & 3;
+            // A jumper glides toward its next spot over the whole tick and is exactly on it when the tick moves it
+            // there, so one reaching a net index is on the net when the sim bounces it (RFR-T18) and leaves at once;
+            // one waiting on a net for the crew stays put.
+            float lead = sim.Phase;
+            if (sim.Freeze > 0f || sim.Settled || j.Pending) lead = 0f;
+            Vector2 pos = Vector2.Lerp(Track.Pos(j.Index, j.Low), Track.Pos(j.Index + 1, j.Low), lead);
+            int shown = j.Index + (lead > 0.5f ? 1 : 0);
+            bool falling = shown <= Track.Catch[0] && !j.Pending;
+            int rot = falling ? 0 : shown & 3;
             if (j.Pending) rot = 1;
             PixelSprite sp = Art.JumperRot[j.Shirt][rot];
+            // On a net the sprite's lowest pixel rests on the net, whichever way up it is.
+            float onNet = Track.ZoneOf(j.Index) >= 0 ? 1f - lead : Track.ZoneOf(j.Index + 1) >= 0 ? lead : 0f;
+            pos.y += onNet * (Art.NetY - sp.H / 2f - Track.CatchY);
             cv.SpriteCentered(sp, pos.x, pos.y);
         }
 
