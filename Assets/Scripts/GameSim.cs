@@ -6,7 +6,7 @@ namespace FireRescue
 {
     public enum GameMode { A, B, Arcade, Modern }
 
-    public enum Sfx { Tick, Move, Bounce, Rescue, Miss, Milestone, Start, GameOver, Pause, Boing, BoingHeavy, BoingLight, Bark, Meow, Squawk }
+    public enum Sfx { Tick, Move, Bounce, Rescue, Miss, Milestone, Start, GameOver, Pause, Boing, BoingHeavy, BoingLight, Bark, Meow, Squawk, LastMiss, Back, Select }
 
     /// <summary>
     /// The fixed path every jumper follows, one index per game tick: out of a window, down onto
@@ -257,7 +257,7 @@ namespace FireRescue
             }
             else
             {
-                Emit(Sfx.Miss);
+                Emit(Misses == MaxMisses - 1 ? Sfx.LastMiss : Sfx.Miss);
             }
         }
 

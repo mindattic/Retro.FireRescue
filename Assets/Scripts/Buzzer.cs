@@ -31,6 +31,9 @@ namespace FireRescue
             clips[Sfx.Start] = Bake("start", 0.55f, 5f, (784f, 0.09f), (988f, 0.09f), (1175f, 0.09f), (1568f, 0.20f));
             clips[Sfx.GameOver] = Bake("gameover", 0.7f, 2f, (392f, 0.18f), (330f, 0.18f), (262f, 0.18f), (196f, 0.45f));
             clips[Sfx.Pause] = Bake("pause", 0.4f, 12f, (880f, 0.05f), (0f, 0.03f), (660f, 0.06f));
+            clips[Sfx.LastMiss] = Bake("lastmiss", 0.7f, 2.5f, (196f, 0.12f), (131f, 0.22f), (0f, 0.06f), (1175f, 0.08f), (0f, 0.05f), (1175f, 0.08f), (0f, 0.05f), (1175f, 0.12f));
+            clips[Sfx.Back] = Bake("back", 0.4f, 12f, (660f, 0.05f), (440f, 0.08f));
+            clips[Sfx.Select] = Bake("select", 0.35f, 18f, (880f, 0.04f));
             // Arcade mode: pitch slides (a frequency of 0 is a rest).
             clips[Sfx.Boing] = Sweep("boing", 0.5f, 5f, (240f, 620f, 0.09f), (620f, 520f, 0.06f));
             clips[Sfx.BoingHeavy] = Sweep("boingheavy", 0.6f, 4f, (120f, 320f, 0.13f), (320f, 260f, 0.07f));
@@ -47,7 +50,9 @@ namespace FireRescue
                 case Sfx.Tick: return 0;
                 case Sfx.Move: return 1;
                 case Sfx.Bounce: return 2;
-                case Sfx.Pause: return 2;
+                case Sfx.Pause:
+                case Sfx.Back:
+                case Sfx.Select: return 2;
                 case Sfx.Boing:
                 case Sfx.BoingHeavy:
                 case Sfx.BoingLight:
@@ -55,7 +60,8 @@ namespace FireRescue
                 case Sfx.Meow: return 2;
                 case Sfx.Squawk: return 3;
                 case Sfx.Rescue: return 3;
-                case Sfx.Miss: return 4;
+                case Sfx.Miss:
+                case Sfx.LastMiss: return 4;
                 case Sfx.Start: return 4;
                 case Sfx.Milestone: return 5;
                 default: return 6;

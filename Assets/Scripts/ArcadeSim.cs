@@ -297,7 +297,7 @@ namespace FireRescue
                 Over = true;
                 Emit(Sfx.GameOver);
             }
-            else Emit(Sfx.Miss);
+            else Emit(Misses == MaxMisses - 1 ? Sfx.LastMiss : Sfx.Miss);
         }
 
         void Launch(Body b, Spec sp)

@@ -53,6 +53,12 @@ namespace FireRescue
         int best;
         bool newBest;
         string shotsDir;
+        bool tour;              // --tour: the bot plays real games of every mode in turn, for filming; Esc quits
+        int tourNext;
+        static readonly GameMode[] TourModes = { GameMode.A, GameMode.B, GameMode.Arcade, GameMode.Modern };
+        const float TourTitleSeconds = 5f;
+        const float TourGameSeconds = 40f;
+        const float TourGameOverSeconds = 4f;
 
         // What the HUD, panels and flashes need, from whichever game is running.
         int Score => arcade ? asim.Score : sim.Score;
@@ -103,6 +109,7 @@ namespace FireRescue
             string[] args = Environment.GetCommandLineArgs();
             for (int i = 0; i < args.Length - 1; i++)
                 if (args[i] == "-shots") shotsDir = args[i + 1];
+            tour = shotsDir == null && Array.IndexOf(args, "--tour") >= 0;
 
             ToTitle();
             if (shotsDir != null) StartCoroutine(ShotScript());
@@ -150,6 +157,7 @@ namespace FireRescue
             if (arcade) asim.Hold = 0.9f;
             else sim.Freeze = 0.9f;
             buzzer.Play(Sfx.Start);
+            if (tour) bot = true;
         }
 
         static string BestKey(GameMode m) => m == GameMode.A ? "best_a" : m == GameMode.B ? "best_b" : m == GameMode.Modern ? "best_modern" : "best_arcade";
@@ -159,7 +167,7 @@ namespace FireRescue
             state = State.GameOver;
             stateTime = 0f;
             // The -shots self-play is a bot with a forced score jump: never let it overwrite the player's best.
-            if (shotsDir == null && Score > best)
+            if (shotsDir == null && !tour && Score > best)
             {
                 best = Score;
                 newBest = true;
@@ -175,7 +183,8 @@ namespace FireRescue
             float dt = Mathf.Min(Time.deltaTime, 0.1f);
             time += Time.deltaTime;
             stateTime += Time.deltaTime;
-            HandleInput();
+            if (tour) TourInput();
+            else HandleInput();
 
             if (state == State.Title || state == State.Playing || state == State.GameOver)
             {
@@ -212,6 +221,35 @@ namespace FireRescue
             {
                 overlay.Upload();
                 stage.Sync(asim, time);
+            }
+        }
+
+        /// <summary>
+        /// --tour: the title and its attract demo, then a real game of each mode in turn (A, B, Arcade, Modern)
+        /// with sound and the bot moving the firemen, each cut off at game over or TourGameSeconds, then round
+        /// again. Its scores never touch the bests. Esc, or the pad's Back or Start, quits.
+        /// </summary>
+        void TourInput()
+        {
+            if (Input.GetKeyDown(KeyCode.Escape) || Input.GetKeyDown(KeyCode.JoystickButton6) || Input.GetKeyDown(KeyCode.JoystickButton7))
+            {
+                Debug.Log("[FireRescue] tour stopped by a key press");
+                Application.Quit();
+                return;
+            }
+            switch (state)
+            {
+                case State.Title:
+                    if (stateTime > TourTitleSeconds) StartGame(TourModes[tourNext++ % TourModes.Length]);
+                    break;
+                case State.Playing:
+                    if (stateTime > TourGameSeconds) EndGame();
+                    break;
+                case State.GameOver:
+                    if (stateTime < TourGameOverSeconds) break;
+                    if (tourNext % TourModes.Length == 0) ToTitle();
+                    else StartGame(TourModes[tourNext++ % TourModes.Length]);
+                    break;
             }
         }
 
@@ -252,6 +290,7 @@ namespace FireRescue
             {
                 buzzer.Muted = !buzzer.Muted;
                 PlayerPrefs.SetInt("muted", buzzer.Muted ? 1 : 0);
+                buzzer.Play(Sfx.Select);
                 floaters.Add(new Floater { Text = buzzer.Muted ? "SOUND OFF" : "SOUND ON", Pos = new Vector2(160, 30), Life = 1f, Color = Art.White });
             }
 
@@ -282,7 +321,7 @@ namespace FireRescue
                     break;
                 case State.Paused:
                     if (pause || confirm) { state = State.Playing; buzzer.Play(Sfx.Pause); }
-                    else if (Input.GetKeyDown(KeyCode.Q)) ToTitle();
+                    else if (Input.GetKeyDown(KeyCode.Q)) { ToTitle(); buzzer.Play(Sfx.Back); }
                     break;
                 case State.GameOver:
                     if (stateTime < 1.0f) break;
@@ -290,7 +329,7 @@ namespace FireRescue
                     else if (Input.GetKeyDown(KeyCode.Alpha2) || Input.GetKeyDown(KeyCode.Keypad2)) StartGame(GameMode.B);
                     else if (Input.GetKeyDown(KeyCode.Alpha3) || Input.GetKeyDown(KeyCode.Keypad3)) StartGame(GameMode.Arcade);
                     else if (Input.GetKeyDown(KeyCode.Alpha4) || Input.GetKeyDown(KeyCode.Keypad4)) StartGame(GameMode.Modern);
-                    else if (confirm || pause) ToTitle();
+                    else if (confirm || pause) { ToTitle(); buzzer.Play(Sfx.Back); }
                     break;
             }
         }
